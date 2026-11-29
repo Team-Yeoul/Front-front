@@ -1,20 +1,50 @@
 'use client';
 
-import { use, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { useParams } from 'next/navigation';
 import { useDeleteDailyRecord, useGetDailyRecord } from '@/entities/diary';
+import { useRecordLatestMirror } from '@/entities/objective';
 import { useAuthStore } from '@/store';
 import { Screen } from '@/components/ui/Screen';
-import { Button, TopBar } from '@/components/ui/primitives';
+import { BackButton, Button, ButtonPair, TopBar, goBack } from '@/components/ui/primitives';
 import { Modal } from '@/components/ui/overlays';
+import { Pressable, View } from '@/components/ui/rn';
+import { Skeleton, StatusView, useOnline } from '@/components/ui/states';
+import { Text } from '@/components/ui/Text';
+import { toDateKey } from '@/lib/date';
+import { router } from '@/lib/router';
+import { useMe } from '@/hooks/useMe';
+import { withSensitiveGate } from '@/components/SensitiveGate';
 
 const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 
-export default function DiaryDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
-  const router = useRouter();
+const SHARE_ICON = 'M12 15V4M8 8l4-4 4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6';
+
+const toEdit = (id: string) => router.push(`/diary/write?edit=${encodeURIComponent(id)}`);
+
+/** 앱 Share.share 자리: 공유 시트가 있으면 열고, 없으면 글을 클립보드에 복사한다. */
+async function shareText(title: string, message: string) {
+  if (typeof navigator.share === 'function') {
+    await navigator.share({ title, text: message });
+    return;
+  }
+  await navigator.clipboard?.writeText(message);
+}
+
+/** 기록 상세 (13b). 수정·삭제는 아래 버튼으로, 위에는 공유만 둔다. */
+function DiaryDetailScreen() {
+  const params = useParams<{ id: string }>();
+  const id = params?.id ? decodeURIComponent(params.id) : '';
   const accessToken = useAuthStore((s) => s.accessToken);
-  const { data, isError } = useGetDailyRecord(id, !!accessToken);
+  const { data, isError, refetch, isFetching } = useGetDailyRecord(id, !!accessToken);
+  const online = useOnline();
+  // 이 기록의 객관화 중 가장 최근 것(목록을 넘겨 가며 찾는다).
+  const { data: latestMirror } = useRecordLatestMirror(id, !!accessToken);
+  // 기록을 수정한 뒤라면 그보다 나중에 만든 것만 쓴다(수정 전 글 기준 문장은 버린다).
+  // 서버 시각은 시간대 표기가 달라도 같은 순간을 비교하도록 문자열이 아닌 시각 값으로 비교한다.
+  const { recordEditedAt } = useMe();
+  const editedAt = recordEditedAt?.[id];
+  const mirror = latestMirror && (!editedAt || Date.parse(latestMirror.created_at) > Date.parse(editedAt)) ? latestMirror : undefined;
   const del = useDeleteDailyRecord();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleteError, setDeleteError] = useState('');
@@ -25,12 +55,15 @@ export default function DiaryDetailPage({ params }: { params: Promise<{ id: stri
     q && created
       ? {
           title: (q.scene_description || q.user_answer || '기록').slice(0, 20),
-          date: created.toLocaleDateString('sv-SE').replaceAll('-', '.'),
+          date: toDateKey(created).replaceAll('-', '.'),
           meta: `${WEEK[created.getDay()]}요일 · ${String(created.getHours()).padStart(2, '0')}:${String(created.getMinutes()).padStart(2, '0')} 작성`,
           original: q.user_answer,
-          // 객관화 문장 API가 기록 상세에 아직 연결되지 않아 장면 묘사를 대신 보여준다.
-          objectified: q.scene_description,
-          patterns: q.emotion_tag.split(',').map((t) => t.trim()).filter(Boolean),
+          // 객관화를 거치지 않은 기록은 장면 묘사를 대신 보여준다.
+          objectified: mirror?.objective_fact || q.scene_description,
+          patterns: (q.emotion_tag ?? '')
+            .split(',')
+            .map((t) => t.trim())
+            .filter(Boolean),
         }
       : null;
 
@@ -44,16 +77,44 @@ export default function DiaryDetailPage({ params }: { params: Promise<{ id: stri
       setDeleteError('기록을 삭제하지 못했어요. 잠시 후 다시 시도해 주세요.');
       return;
     }
-    router.push('/diary');
+    setConfirmDelete(false);
+    // 지운 기록 화면을 기록에 남기지 않도록 다이어리 탭으로 바꿔 간다.
+    router.dismissTo('/diary');
+  };
+
+  const share = async () => {
+    if (!detail) return;
+    try {
+      await shareText('metame 기록', `${detail.date} ${detail.title}\n\n${detail.objectified ?? detail.original}`);
+    } catch {
+      // 공유를 취소한 경우는 무시
+    }
   };
 
   if (!detail) {
     // 응답은 왔는데 질문이 없는 기록이면 '불러오는 중'에 멈추지 않게 따로 안내한다.
-    const message = isError ? '기록을 불러오지 못했어요.' : data ? '표시할 내용이 없는 기록이에요.' : '불러오는 중...';
+    const failed = !data && (!online || isError);
     return (
       <Screen>
-        <TopBar />
-        <p className="text-center text-[14px] text-sub mt-24">{message}</p>
+        <TopBar backHref="/diary" />
+        {failed ? (
+          <StatusView
+            kind={online ? 'error' : 'offline'}
+            title={online ? '기록을 불러오지 못했어요' : undefined}
+            onRetry={() => refetch()}
+            retrying={isFetching}
+            className="pt-40"
+          />
+        ) : data ? (
+          <Text className="text-center text-[14px] text-sub mt-24">표시할 내용이 없는 기록이에요.</Text>
+        ) : (
+          <View className="px-5 pt-4" accessibilityLabel="기록 불러오는 중">
+            <Skeleton className="w-1/2 h-6" />
+            <Skeleton className="w-32 h-3.5 mt-2.5" />
+            <Skeleton className="h-[120px] mt-6 rounded-[20px]" />
+            <Skeleton className="h-[120px] mt-5 rounded-[20px]" />
+          </View>
+        )}
       </Screen>
     );
   }
@@ -62,54 +123,81 @@ export default function DiaryDetailPage({ params }: { params: Promise<{ id: stri
     <Screen
       overlay={
         <Modal open={confirmDelete} onClose={() => setConfirmDelete(false)}>
-          <p className="text-[17px] font-bold text-ink text-center">이 기록을 삭제할까요?</p>
-          <p className="text-[13px] text-sub text-center mt-2">삭제한 기록은 되돌릴 수 없어요.</p>
-          <div className="grid grid-cols-2 gap-2 mt-5">
-            <Button variant="gray" onClick={() => setConfirmDelete(false)}>
+          <Text className="text-[16px] font-bold text-ink text-center">이 기록을 삭제할까요?</Text>
+          <Text className="text-[12px] text-sub text-center mt-2">삭제한 기록은 되돌릴 수 없어요.</Text>
+          <ButtonPair className="mt-5">
+            <Button variant="gray" size="pair" onPress={() => setConfirmDelete(false)}>
               취소
             </Button>
-            <Button variant="danger" onClick={remove} disabled={del.isPending}>
-              {del.isPending ? '삭제 중...' : '삭제'}
+            <Button variant="danger" size="pair" onPress={remove} loading={del.isPending}>
+              삭제
             </Button>
-          </div>
+          </ButtonPair>
         </Modal>
       }
       footer={
-        <div className="grid grid-cols-2 gap-2.5">
-          {deleteError && <p className="col-span-2 text-[13px] text-danger text-center">{deleteError}</p>}
-          <Button variant="danger" onClick={() => setConfirmDelete(true)}>
-            삭제
-          </Button>
-          <Button variant="gray" onClick={() => router.push(`/diary/write?edit=${id}`)}>
-            수정
-          </Button>
-        </div>
+        <View className="gap-2.5">
+          {!!deleteError && <Text className="text-[12px] text-danger text-center">{deleteError}</Text>}
+          <ButtonPair>
+            <Button variant="danger" size="pair" onPress={() => setConfirmDelete(true)}>
+              삭제
+            </Button>
+            <Button variant="gray" size="pair" onPress={() => toEdit(id)}>
+              수정
+            </Button>
+          </ButtonPair>
+        </View>
       }
     >
-      <TopBar title={<span className="font-mono">{detail.date}</span>} right={<span className="text-[18px] text-primary tracking-widest">···</span>} />
-      <div className="px-5 pt-3">
-        <h1 className="text-[24px] font-bold text-ink">{detail.title}</h1>
-        <p className="font-mono text-[13px] text-sub mt-1.5">{detail.meta}</p>
+      <View className="h-11 mt-2 flex-row items-center justify-between px-5">
+        <BackButton onPress={() => goBack('/diary')} />
+        <View pointerEvents="none" className="absolute left-0 right-0 items-center">
+          <Text accessibilityRole="header" className="tabular-nums text-[16px] font-semibold text-ink">
+            {detail.date}
+          </Text>
+        </View>
+        <Pressable
+          onPress={share}
+          accessibilityRole="button"
+          accessibilityLabel="공유하기"
+          className="w-10 h-10 shrink-0 rounded-xl bg-surface items-center justify-center"
+        >
+          <svg width={20} height={20} viewBox="0 0 24 24" fill="none" aria-hidden>
+            <path d={SHARE_ICON} stroke="#6367FF" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </Pressable>
+      </View>
+      <View className="px-5 pt-4 pb-6">
+        <Text className="text-[24px] font-bold tracking-[-0.24px] text-ink">{detail.title}</Text>
+        <Text className="tabular-nums text-[12px] text-mute mt-1">{detail.meta}</Text>
 
-        <div className="mt-6 rounded-2xl bg-card border border-line px-5 py-4">
-          <p className="text-[12px] font-semibold text-sub">내가 쓴 문장</p>
-          <p className="text-[15px] text-ink leading-[1.75] mt-2">{detail.original}</p>
-        </div>
-        <div className="mt-4 rounded-2xl bg-primary-soft px-5 py-4">
-          <p className="text-[12px] font-semibold text-primary">객관화된 문장</p>
-          <p className="text-[15px] text-ink leading-[1.75] mt-2">{detail.objectified}</p>
-        </div>
+        <View className="mt-6 rounded-[20px] bg-surface px-5 py-5">
+          <Text className="text-[12px] font-semibold text-sub">내가 쓴 문장</Text>
+          <Text className="text-[16px] leading-[27px] text-ink mt-2.5">{detail.original}</Text>
+        </View>
+        <View className="mt-5 rounded-[20px] bg-primary-soft px-5 py-5">
+          <Text className="text-[12px] font-semibold text-primary">객관화된 문장</Text>
+          <Text className="text-[16px] leading-[27px] text-ink mt-2.5">{detail.objectified}</Text>
+        </View>
 
-        <p className="text-[15px] font-bold text-ink mt-6">감지된 패턴</p>
-        <div className="flex flex-wrap gap-2 mt-2.5">
-          {detail.patterns.map((p) => (
-            <span key={p} className="h-8 px-3.5 rounded-full bg-primary-soft text-[13px] font-semibold text-primary inline-flex items-center">
-              {p}
-            </span>
-          ))}
-        </div>
-
-      </div>
+        {detail.patterns.length > 0 && (
+          <>
+            <Text accessibilityRole="header" className="text-[16px] font-bold text-ink mt-6">
+              감지된 패턴
+            </Text>
+            <View className="flex-row flex-wrap gap-2 mt-2.5">
+              {detail.patterns.map((p) => (
+                <View key={p} className="h-8 px-3.5 rounded-full bg-primary-soft justify-center">
+                  <Text className="text-[12px] font-semibold text-primary-pressed">{p}</Text>
+                </View>
+              ))}
+            </View>
+          </>
+        )}
+      </View>
     </Screen>
   );
 }
+
+// 민감정보 처리 동의를 철회했거나 동의 기록이 없으면 화면 대신 동의 화면을 보여 준다.
+export default withSensitiveGate(DiaryDetailScreen);
