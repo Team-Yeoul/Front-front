@@ -27,8 +27,8 @@ const fmt = (m: number) => {
   return { ampm: hh < 12 ? '오전' : '오후', time: `${hh % 12 || 12}:${String(mm).padStart(2, '0')}` };
 };
 
-/** 분 → "오후 9시" / "오전 7시 30분" (서버로 보내는 문구) */
-export const timeLabel = (m: number) => {
+/** 분 → "오후 9시" / "오전 7시 30분" (화면 읽기 프로그램에 읽어 줄 문구) */
+const timeLabel = (m: number) => {
   const { ampm } = fmt(m);
   const hh = Math.floor(m / 60) % 24;
   const mm = m % 60;

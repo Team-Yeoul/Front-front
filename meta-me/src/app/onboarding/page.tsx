@@ -16,7 +16,7 @@ import { Button, CogniImg } from '@/components/ui/primitives';
 import { Img, Pressable, ScrollView, View, asset } from '@/components/ui/rn';
 import { Text } from '@/components/ui/Text';
 import { StaggerText } from '@/components/ui/states';
-import { TimeDial, timeLabel } from '@/components/onboarding/TimeDial';
+import { TimeDial } from '@/components/onboarding/TimeDial';
 import {
   GlassBack,
   Note,
@@ -199,8 +199,8 @@ function QuestionBody({ q, answer, setAnswer }: { q: OnboardingQuestion; answer:
 
 const INTRO = [
   { bubble: '안녕하세요, metame예요', title: '나를 알아가는\n첫걸음', sub: '하루 한 문장씩 쌓이면 나를 더 잘 알게 돼요', cta: '좋아요, 시작할게요' },
-  { bubble: '어떤 게 좋으세요?', title: '가볍게\n3가지만 골라주세요', sub: '마음이 가는 대로 골라도 2분이면 끝나요', cta: '다음으로' },
-  { bubble: '언제든지 다시 고를 수 있어요', title: '잘 모르겠으면\n넘어가도 괜찮아요.', sub: '정답은 없어요, 지금의 나면 충분해요', cta: '시작하기' },
+  { bubble: '어떤 게 좋으세요?', title: `질문 ${ONBOARDING_QUESTIONS.length}개에\n답해 주세요`, sub: '마음이 가는 대로 골라도 3분이면 끝나요', cta: '다음으로' },
+  { bubble: '정답은 없어요', title: '잘 모르겠으면\n넘어가도 괜찮아요.', sub: '지금의 나 그대로면 충분해요', cta: '시작하기' },
 ];
 
 const IMG = {
@@ -209,7 +209,6 @@ const IMG = {
   smile: asset('onboarding/smile.svg'),
   heart: asset('onboarding/heart.svg'),
   star: asset('onboarding/star.svg'),
-  starGold: asset('onboarding/star-gold.svg'),
   sunrise: asset('onboarding/sunrise.svg'),
   popper: asset('onboarding/popper.svg'),
 };
@@ -255,42 +254,6 @@ function Intro({ slide, onNext, onBack }: { slide: number; onNext: () => void; o
 }
 
 /* ── 분석 중 (13h2) ────────────────────────────────────── */
-
-const REVIEWS = [
-  { name: '지윤', text: '막연하게 느끼던 내 습관이 한 문장으로 정리되니까 신기했어요.' },
-  { name: '도현', text: '친구가 본 나와 내가 본 나를 비교해보고 처음으로 납득이 됐어요.' },
-  { name: '서아', text: '매일 한 줄씩 썼을 뿐인데 내 감정 흐름이 보이기 시작했어요.' },
-];
-const CARD_W = 290;
-const CARD_GAP = 16;
-
-/** 후기 카드가 옆으로 천천히 흘러간다(두 벌을 이어 붙여 끊김 없이). */
-function ReviewMarquee() {
-  return (
-    <View className="mt-9 overflow-hidden" importantForAccessibility="no-hide-descendants">
-      <Animate
-        keyframes={[{ transform: 'translateX(0)' }, { transform: `translateX(${-(CARD_W + CARD_GAP) * REVIEWS.length}px)` }]}
-        duration={14000}
-        easing="linear"
-        iterations={Infinity}
-        className="flex-row pl-6 self-start"
-        style={{ gap: CARD_GAP }}
-      >
-        {[...REVIEWS, ...REVIEWS].map((r, i) => (
-          <View key={i} className="shrink-0 rounded-[20px] bg-page border border-surface-2 px-6 py-6 items-center" style={{ width: CARD_W }}>
-            <View className="flex-row gap-1">
-              {Array.from({ length: 5 }, (_, k) => (
-                <Img key={k} src={IMG.starGold} width={20} height={20} />
-              ))}
-            </View>
-            <Text className="mt-2.5 text-[16px] font-bold text-ink">{r.name}</Text>
-            <Text className="mt-2 text-[16px] leading-6 text-text-3 text-center">{r.text}</Text>
-          </View>
-        ))}
-      </Animate>
-    </View>
-  );
-}
 
 function Analyzing({ onDone }: { onDone: () => void }) {
   // 원은 소수 진행률로 끊김 없이 그리고, 숫자만 정수로 보여 준다.
@@ -358,7 +321,6 @@ function Analyzing({ onDone }: { onDone: () => void }) {
       </View>
       <Text className="mt-11 text-center text-[24px] font-bold leading-[34px] tracking-tight text-ink">{'내 답에 꼭 맞는\n첫 코그니를 찾고 있어요'}</Text>
       <Text className="mt-2.5 text-center text-[16px] text-text-4">답변 {ONBOARDING_QUESTIONS.length}개로 기록 습관 · 감정 패턴 · 성향을 읽는 중</Text>
-      <ReviewMarquee />
     </Screen>
   );
 }
@@ -469,11 +431,11 @@ function OnboardingScreen() {
       }
       // 답에는 개인적인 내용이 들어 있어 로그에는 상태·코드만 남긴다.
       console.error(`[onboarding] 제출 실패: ${err instanceof ApiError ? `${err.status} ${err.code}` : 'network'}`);
-      // 서버가 이유를 알려 주면(예: "1번 질문에 답해 주세요.") 상태·코드와 함께 보여 준다.
-      // 서버 오류(5xx)·네트워크 오류도 배포 빌드에서 원인을 알 수 있게 상태·코드를 보여 준다.
-      setSubmitError(
-        err instanceof ApiError ? (err.status < 500 ? `${err.message} (${err.status} ${err.code})` : `${err.status} ${err.code}`) : 'network',
-      );
+      // 서버가 이유를 알려 주면(예: "1번 질문에 답해 주세요.") 그 문구를 보여 준다.
+      // 상태·코드는 개발 빌드에서만 덧붙인다(배포 빌드에서는 위 로그로만 남긴다).
+      const code = err instanceof ApiError ? `${err.status} ${err.code}` : 'network';
+      const reason = err instanceof ApiError && err.status < 500 ? err.message : '';
+      setSubmitError(process.env.NODE_ENV !== 'production' ? (reason ? `${reason} (${code})` : code) : reason);
       return false;
     }
   };
@@ -662,9 +624,6 @@ function OnboardingScreen() {
     </Screen>
   );
 }
-
-// timeLabel은 서버에 새 질문이 등록되면 '혼자 있는 시간' 답 문구를 만들 때 다시 쓴다.
-void timeLabel;
 
 // 민감정보 처리 동의를 철회했거나 동의 기록이 없으면 화면 대신 동의 화면을 보여 준다.
 export default withSensitiveGate(OnboardingScreen);

@@ -21,8 +21,6 @@ export const REPORT_TABS: { key: ReportTab; label: string; context: string }[] =
   { key: 'growth', label: '성장', context: '성장 지표' },
 ];
 
-const PERIODS = ['일', '주', '월', '년'];
-
 /** "2026년 7월 28일 ~ 8월 3일" */
 export function weekRangeLabel(start: string, end: string) {
   const [y, m, d] = start.split('-').map(Number);
@@ -31,9 +29,9 @@ export function weekRangeLabel(start: string, end: string) {
 }
 
 /**
- * 리포트 화면 틀 (8a~8e): 위 밑줄 탭 · 기간 선택 · "이번 주 리포트" 머리, 아래는 회색 띠로 나뉜 흰 칸들.
+ * 리포트 화면 틀 (8a~8e): 위 밑줄 탭 · "이번 주 리포트" 머리, 아래는 회색 띠로 나뉜 흰 칸들.
  * 웹은 항목마다 주소가 달랐다. 앱은 리포트 탭 안에서 위 탭만 바꿔 하단 탭 바가 그대로 남게 한다.
- * 기간은 아직 주간 리포트만 있어 '주'만 고를 수 있다.
+ * 아직 주간 리포트만 있어 기간 선택은 두지 않는다.
  */
 export function ReportScreen({
   tab,
@@ -41,6 +39,7 @@ export function ReportScreen({
   range,
   children,
   footer,
+  showAsk = false,
 }: {
   tab: ReportTab;
   onTabChange: (t: ReportTab) => void;
@@ -48,6 +47,8 @@ export function ReportScreen({
   range?: string;
   children: ReactNode;
   footer?: ReactNode;
+  /** '분석 결과 물어보기' 버튼과 질문 시트를 띄울지. 물어볼 리포트가 있을 때만 켠다. */
+  showAsk?: boolean;
 }) {
   const [ask, setAsk] = useState(false);
   const context = REPORT_TABS.find((t) => t.key === tab)?.context ?? '리포트';
@@ -60,12 +61,14 @@ export function ReportScreen({
       scroll={false}
       footer={footer}
       overlay={
-        <>
-          <View pointerEvents="box-none" className="absolute right-5 z-20" style={{ bottom: fabBottom }}>
-            <ChatFab onPress={() => setAsk(true)} />
-          </View>
-          <AskSheet open={ask} onClose={() => setAsk(false)} context={context} />
-        </>
+        showAsk ? (
+          <>
+            <View pointerEvents="box-none" className="absolute right-5 z-20" style={{ bottom: fabBottom }}>
+              <ChatFab onPress={() => setAsk(true)} />
+            </View>
+            <AskSheet open={ask} onClose={() => setAsk(false)} context={context} />
+          </>
+        ) : undefined
       }
     >
       {/* 웹의 sticky 헤더: 스크롤 영역 밖에 두어 위에 고정한다. */}
@@ -89,20 +92,8 @@ export function ReportScreen({
         })}
       </View>
       <ScrollView className="flex-1 min-h-0" contentContainerStyle={{ paddingBottom: footer ? 16 : 88 }}>
-        <View className="px-5 pt-4 pb-6">
-          <View className="flex-row h-11 rounded-full bg-surface-2 p-1" accessibilityLabel="기간">
-            {PERIODS.map((p) => (
-              <View
-                key={p}
-                accessibilityState={{ selected: p === '주', disabled: p !== '주' }}
-                accessibilityHint={p === '주' ? undefined : '준비 중이에요'}
-                className={`flex-1 rounded-full items-center justify-center ${p === '주' ? 'bg-primary' : ''}`}
-              >
-                <Text className={`text-[16px] ${p === '주' ? 'font-bold text-white' : 'text-mute'}`}>{p}</Text>
-              </View>
-            ))}
-          </View>
-          <Text accessibilityRole="header" className="mt-6 text-[24px] font-bold tracking-[-0.5px] text-primary">
+        <View className="px-5 pt-6 pb-6">
+          <Text accessibilityRole="header" className="text-[24px] font-bold tracking-[-0.5px] text-primary">
             이번 주 리포트
           </Text>
           {range ? <Text className="mt-1 text-[16px] text-text-3 tabular-nums">{range}</Text> : null}
@@ -152,87 +143,6 @@ export function StatRetry({ failed, onRetry, label }: { failed: boolean; onRetry
       <Text className="text-[12px] font-semibold text-primary">{label}</Text>
     </Pressable>
   );
-}
-
-/** 고리 도넛. extra는 끝에 노란색으로 덧붙는 부분(%). */
-export function RingDonut({
-  size,
-  stroke,
-  value,
-  extra = 0,
-  children,
-}: {
-  size: number;
-  stroke: number;
-  value: number;
-  extra?: number;
-  children?: ReactNode;
-}) {
-  const r = (size - stroke) / 2;
-  const c = 2 * Math.PI * r;
-  const base = value - extra;
-  const mid = size / 2;
-  const { isDark } = useTheme();
-  return (
-    <View style={{ width: size, height: size }}>
-      <svg width={size} height={size} style={{ transform: 'rotate(-90deg)' }}>
-        <circle cx={mid} cy={mid} r={r} fill="none" stroke={isDark ? '#3A3946' : '#ECECF1'} strokeWidth={stroke} />
-        <circle cx={mid} cy={mid} r={r} fill="none" stroke="#6367FF" strokeWidth={stroke} strokeDasharray={`${(base / 100) * c} ${c}`} />
-        {extra > 0 && (
-          <circle
-            cx={mid}
-            cy={mid}
-            r={r}
-            fill="none"
-            stroke="#FFE066"
-            strokeWidth={stroke}
-            strokeDasharray={`${(extra / 100) * c} ${c}`}
-            strokeDashoffset={-(base / 100) * c}
-          />
-        )}
-      </svg>
-      <View className="absolute inset-0 items-center justify-center">{children}</View>
-    </View>
-  );
-}
-
-/** 오각형 레이더 (표현력 · 주도성 · 공감 · 추진력 · 차분함). 값은 0–100. */
-export function Radar({ labels, values, color, fill, size = 170 }: { labels: readonly string[]; values: number[]; color: string; fill: string; size?: number }) {
-  const cx = size / 2;
-  const cy = size / 2 + 6;
-  const R = size * 0.3;
-  const pt = (i: number, f: number) => {
-    const a = -Math.PI / 2 + (i * 2 * Math.PI) / labels.length;
-    return [cx + Math.cos(a) * R * f, cy + Math.sin(a) * R * f];
-  };
-  const poly = (f: number | number[]) => labels.map((_, i) => pt(i, Array.isArray(f) ? f[i] : f).join(',')).join(' ');
-  const fr = values.map((v) => Math.max(0.15, v / 100));
-  const { isDark, fg, bg } = useTheme();
-
-  return (
-    <svg width={size} height={size + 12} viewBox={`0 0 ${size} ${size + 12}`}>
-      {[1, 0.66, 0.33].map((f) => (
-        <polygon key={f} points={poly(f)} fill={f === 1 ? bg('#F1F1F5') : 'none'} stroke={isDark ? '#3A3946' : '#E2E2E8'} strokeWidth={1} />
-      ))}
-      <polygon points={poly(fr)} fill={bg(fill)} stroke={color} strokeWidth={1.8} strokeLinejoin="round" />
-      {fr.map((f, i) => {
-        const [x, y] = pt(i, f);
-        return <circle key={i} cx={x} cy={y} r={3.2} fill={color} />;
-      })}
-      {labels.map((l, i) => {
-        const [x, y] = pt(i, 1.38);
-        return (
-          <text key={l} x={x} y={y + 4} textAnchor="middle" fontSize={12} fontFamily="Pretendard, sans-serif" fill={fg('#48484F')}>
-            {l}
-          </text>
-        );
-      })}
-    </svg>
-  );
-}
-
-export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <View className={`rounded-[20px] bg-surface px-5 py-5 ${className}`}>{children}</View>;
 }
 
 function SmallButton({ label, onPress, disabled, loading = false }: { label: string; onPress: () => void; disabled?: boolean; loading?: boolean }) {

@@ -19,6 +19,7 @@ export function CogniReveal({
   features,
   footer,
   onBack,
+  isNew = false,
 }: {
   title: string;
   no: number;
@@ -30,6 +31,8 @@ export function CogniReveal({
   features?: { icon: ReactNode; text: string }[];
   footer: ReactNode;
   onBack: () => void;
+  /** 방금 찾은 코그니면 번호 옆에 '새 코그니'를 붙인다 (발견 화면에서만). */
+  isNew?: boolean;
 }) {
   return (
     <Screen bg="#FBFBFF" background={<GradientBg variant="a" />} footer={footer}>
@@ -44,7 +47,7 @@ export function CogniReveal({
       <View className="items-center px-6 pt-8 pb-4">
         <View className="h-8 px-4 rounded-full bg-page flex-row items-center gap-1.5">
           <Text className="tabular-nums text-[12px] font-bold text-primary">No.{String(no).padStart(2, '0')}</Text>
-          <Text className="text-[12px] font-bold text-primary">새 코그니</Text>
+          {isNew && <Text className="text-[12px] font-bold text-primary">새 코그니</Text>}
         </View>
         <Text className="text-[20px] text-ink mt-6 text-center">{eyebrow}</Text>
         <View className="mt-8 h-[200px] items-center justify-center" style={{ animation: 'zoom-in 320ms ease-out both' }}>

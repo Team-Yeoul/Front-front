@@ -4,9 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Stagger } from '@/components/ui/states';
 import { useConfirmPasswordReset, useRequestPasswordReset, useVerifyPasswordReset } from '@/entities/user';
 import { ApiError } from '@/shared/api';
-import { router } from '@/lib/router';
 import { Screen } from '@/components/ui/Screen';
-import { Button, Toast } from '@/components/ui/primitives';
+import { Button, Toast, goBack } from '@/components/ui/primitives';
 import { Field, PasswordStrength } from '@/components/ui/Field';
 import { FooterLink, IconTile, StepHeader } from '@/components/ui/auth';
 import { KeyIcon, MailIcon, PadlockIcon } from '@/components/ui/icons';
@@ -212,8 +211,9 @@ export default function ForgotPasswordScreen() {
   );
 
   if (step === 'done') {
+    // 로그인에서 왔으면 기록을 되돌려 그 로그인 화면으로 간다(앱 dismissTo). replace로 가면 로그인이 두 번 쌓인다.
     return (
-      <Screen scroll={false} footer={<Button onPress={() => router.replace('/login')}>로그인으로 돌아가기</Button>}>
+      <Screen scroll={false} footer={<Button onPress={() => goBack('/login')}>로그인으로 돌아가기</Button>}>
         <View className="px-8 pt-[38px] gap-2.5">
           <Text className="text-[24px] font-bold text-ink tracking-tight leading-[34px]">비밀번호를 바꿨어요</Text>
           <Text className="text-[16px] font-semibold leading-[26px] text-primary">{'새 비밀번호로 로그인하고\n기록을 이어가세요.'}</Text>

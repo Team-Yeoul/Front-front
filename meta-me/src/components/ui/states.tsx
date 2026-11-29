@@ -157,27 +157,7 @@ export function BellOffIllust({ size = 96 }: { size?: number }) {
   );
 }
 
-/** 비어 있음(혜택): 선물 상자 */
-export function GiftIllust({ size = 96 }: { size?: number }) {
-  const { isDark } = useTheme();
-  const [a, b] = isDark ? ['#8A8A98', '#55546A'] : ['#C9CAD3', '#9A9BA8'];
-  return (
-    <svg width={size} height={size} viewBox="0 0 96 96" className="shrink-0">
-      <defs>
-        <linearGradient id="gift" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={a} />
-          <stop offset="1" stopColor={b} />
-        </linearGradient>
-      </defs>
-      <path d="M20 44h56v32a6 6 0 0 1-6 6H26a6 6 0 0 1-6-6V44Z" fill="url(#gift)" />
-      <path d="M14 34a4 4 0 0 1 4-4h60a4 4 0 0 1 4 4v8a2 2 0 0 1-2 2H16a2 2 0 0 1-2-2v-8Z" fill={a} />
-      <path d="M43 30h10v52H43z" fill="#F2555A" opacity={0.9} />
-      <path d="M48 30c-6-12-20-12-18-3 1 5 10 4 18 3Zm0 0c6-12 20-12 18-3-1 5-10 4-18 3Z" fill="#F2555A" />
-    </svg>
-  );
-}
-
-/** 비어 있음 안내: 그림 + 회색 두 줄 (알림·혜택 등) */
+/** 비어 있음 안내: 그림 + 회색 두 줄 (알림 등) */
 export function EmptyView({ illust, text, className = 'py-24' }: { illust: ReactNode; text: string; className?: string }) {
   return (
     <View className={`items-center px-8 ${className}`}>

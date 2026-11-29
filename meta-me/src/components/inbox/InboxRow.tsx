@@ -58,14 +58,3 @@ export function InboxRow({ item, now }: { item: InboxItem; now: Date }) {
     </View>
   );
 }
-
-/** 혜택 탭 아이콘: 작은 폭죽 */
-export function PartyIcon() {
-  return (
-    <svg width={20} height={20} viewBox="0 0 24 24" aria-hidden className="shrink-0">
-      <path d="M3 21l5-14 9 9-14 5Z" fill="#F47BD0" />
-      <path d="M14 3v3M20 9h-3M18.5 4.5l-2 2" stroke="#3FB27F" strokeWidth={2} strokeLinecap="round" />
-      <path d="M21 14l-2 .5" stroke="#F2A93B" strokeWidth={2} strokeLinecap="round" />
-    </svg>
-  );
-}

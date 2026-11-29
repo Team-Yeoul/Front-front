@@ -19,7 +19,6 @@ import { useAccountToday } from '@/hooks/useSaveTodayRecord';
 import { PeekSheet } from '@/components/settings/PeekSheet';
 import { useTheme } from '@/lib/theme';
 
-const REASONS = ['기록할 시간이 없어요', '분석이 나와 맞지 않아요', '다른 앱을 쓸 거예요'];
 const MASCOT = asset('v2/cogni-default.png');
 const toSettings = () => router.dismissTo('/settings');
 
@@ -44,7 +43,6 @@ const ROW_ICONS = {
 
 /**
  * 회원탈퇴 (17a → 17a2 붙잡기 → 17a3 한 번 더 → 17a5 최종 확인 → 17a4 보내주기).
- * 떠나는 이유는 받을 API가 없어 고르기만 한다.
  */
 export default function WithdrawScreen() {
   const { isDark, fg, bg } = useTheme();
@@ -64,7 +62,6 @@ export default function WithdrawScreen() {
   const withdraw = useWithdrawAccount();
 
   const [step, setStep] = useState<'info' | 'hold'>('info');
-  const [reason, setReason] = useState<string | null>(null);
   const [agreed, setAgreed] = useState(false);
   const [sheet, setSheet] = useState<'plead' | null>(null);
   const [confirm, setConfirm] = useState(false);
@@ -157,29 +154,6 @@ export default function WithdrawScreen() {
                 <Text className="text-[16px] font-bold text-ink tabular-nums">{v}</Text>
               </View>
             ))}
-          </View>
-          <Text className="text-[16px] font-bold text-ink mt-7">
-            떠나는 이유를 알려주세요 <Span className="text-[16px] font-normal text-mute">선택</Span>
-          </Text>
-          <View className="gap-3 mt-3">
-            {REASONS.map((r) => {
-              const on = reason === r;
-              return (
-                <Pressable
-                  key={r}
-                  onPress={() => setReason(on ? null : r)}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected: on }}
-                  className={`h-[66px] rounded-2xl px-5 flex-row items-center gap-3.5 border-2 ${on ? 'bg-primary-soft border-primary' : 'bg-surface border-transparent'}`}
-                >
-                  <View
-                    className={`w-[22px] h-[22px] shrink-0 rounded-full bg-page ${on ? 'border-[6px] border-primary' : 'border-[1.5px]'}`}
-                    style={on ? undefined : { borderColor: fg('#C4C4CC') }}
-                  />
-                  <Text className={`text-[16px] text-ink ${on ? 'font-bold' : 'font-medium'}`}>{r}</Text>
-                </Pressable>
-              );
-            })}
           </View>
         </View>
       </Screen>

@@ -36,10 +36,8 @@ function ChallengeScreen() {
   const { data, isError, refetch, isFetching } = useListDailyRecords({ start_date: toDateKey(monthStart), end_date: toDateKey(monthEnd), size: 100 }, !!accessToken);
 
   const written = useMemo(() => new Set((data?.records ?? []).map((r) => Number(r.recorded_date.slice(8, 10)))), [data]);
-  // 출석(앱만 연 날) 기록은 아직 쓰지 않아 다이어리를 쓴 날만 표시한다.
-  const attended = useMemo(() => new Set<number>(), []);
-
-  const achieved = written.size + attended.size;
+  // 출석(앱만 연 날)은 따로 세지 않고 다이어리를 쓴 날만 달성으로 센다.
+  const achieved = written.size;
   const rate = Math.round((achieved / goal) * 100);
   const today = isCurrentMonth ? now.getDate() : -1;
   // 기록을 받기 전이거나 못 받았으면 0일·0%(=한 번도 안 씀)로 보이지 않게 '-'로 둔다.
@@ -163,7 +161,6 @@ function ChallengeScreen() {
                         {day}
                       </Text>
                     )}
-                    {!isWritten && attended.has(day) && <View className="absolute bottom-0.5 w-1 h-1 rounded-full bg-primary" />}
                   </View>
                 );
               })}
@@ -174,11 +171,7 @@ function ChallengeScreen() {
         <View className="flex-row items-center gap-3.5 mt-6">
           <View className="flex-row items-center gap-1.5">
             <View className="w-[18px] h-2.5 shrink-0 rounded-full bg-primary-soft" />
-            <Text className="text-[12px] text-text-4">출석 + 다이어리</Text>
-          </View>
-          <View className="flex-row items-center gap-1.5">
-            <View className="w-1 h-1 shrink-0 rounded-full bg-primary" />
-            <Text className="text-[12px] text-text-4">출석만</Text>
+            <Text className="text-[12px] text-text-4">다이어리 쓴 날</Text>
           </View>
           <View className="flex-row items-center gap-1.5">
             <View className="w-2.5 h-2.5 shrink-0 rounded-full bg-primary" />

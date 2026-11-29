@@ -7,23 +7,18 @@ import { useRecordLatestMirror } from '@/entities/objective';
 import { useAuthStore } from '@/store';
 import { Screen } from '@/components/ui/Screen';
 import { BackButton, Button, ButtonPair, TopBar, goBack } from '@/components/ui/primitives';
-import { Modal, useEscape } from '@/components/ui/overlays';
-import { Portal, Pressable, View } from '@/components/ui/rn';
+import { Modal } from '@/components/ui/overlays';
+import { Pressable, View } from '@/components/ui/rn';
 import { Skeleton, StatusView, useOnline } from '@/components/ui/states';
 import { Text } from '@/components/ui/Text';
 import { toDateKey } from '@/lib/date';
 import { router } from '@/lib/router';
 import { useMe } from '@/hooks/useMe';
-import { useTheme } from '@/lib/theme';
 import { withSensitiveGate } from '@/components/SensitiveGate';
 
 const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 
-const MENU_ICON = {
-  edit: 'M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3ZM13.5 7.5l3 3',
-  share: 'M12 15V4M8 8l4-4 4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6',
-  trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3',
-};
+const SHARE_ICON = 'M12 15V4M8 8l4-4 4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6';
 
 const toEdit = (id: string) => router.push(`/diary/write?edit=${encodeURIComponent(id)}`);
 
@@ -36,11 +31,10 @@ async function shareText(title: string, message: string) {
   await navigator.clipboard?.writeText(message);
 }
 
-/** 기록 상세 (13b) · 더보기 메뉴 (13b2) */
+/** 기록 상세 (13b). 수정·삭제는 아래 버튼으로, 위에는 공유만 둔다. */
 function DiaryDetailScreen() {
   const params = useParams<{ id: string }>();
   const id = params?.id ? decodeURIComponent(params.id) : '';
-  const { fg } = useTheme();
   const accessToken = useAuthStore((s) => s.accessToken);
   const { data, isError, refetch, isFetching } = useGetDailyRecord(id, !!accessToken);
   const online = useOnline();
@@ -52,10 +46,8 @@ function DiaryDetailScreen() {
   const editedAt = recordEditedAt?.[id];
   const mirror = latestMirror && (!editedAt || Date.parse(latestMirror.created_at) > Date.parse(editedAt)) ? latestMirror : undefined;
   const del = useDeleteDailyRecord();
-  const [menu, setMenu] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleteError, setDeleteError] = useState('');
-  useEscape(menu, () => setMenu(false));
 
   const q = data?.questions?.[0];
   const created = data ? new Date(data.record.recorded_at) : null;
@@ -91,7 +83,6 @@ function DiaryDetailScreen() {
   };
 
   const share = async () => {
-    setMenu(false);
     if (!detail) return;
     try {
       await shareText('metame 기록', `${detail.date} ${detail.title}\n\n${detail.objectified ?? detail.original}`);
@@ -128,87 +119,21 @@ function DiaryDetailScreen() {
     );
   }
 
-  const menuItems: {
-    label: string;
-    icon: string;
-    onPress: () => void;
-    danger?: boolean;
-  }[] = [
-    {
-      label: '수정하기',
-      icon: MENU_ICON.edit,
-      onPress: () => {
-        setMenu(false);
-        toEdit(id);
-      },
-    },
-    { label: '공유하기', icon: MENU_ICON.share, onPress: share },
-    {
-      label: '삭제',
-      icon: MENU_ICON.trash,
-      danger: true,
-      onPress: () => {
-        setMenu(false);
-        setConfirmDelete(true);
-      },
-    },
-  ];
-
   return (
     <Screen
       overlay={
-        <>
-          {menu && (
-            <Portal>
-              <View className="absolute inset-0 z-50 bg-[#11111E]/62" style={{ animation: 'fade-in 200ms ease-out' }}>
-                <Pressable className="flex-1" onPress={() => setMenu(false)} accessibilityLabel="메뉴 닫기" tabIndex={-1} />
-              </View>
-              <View
-                accessibilityRole="menu"
-                className="absolute z-50 right-5 w-[228px] rounded-[20px] bg-page overflow-hidden"
-                style={{
-                  top: 'calc(var(--safe-top) + 62px)',
-                  boxShadow: '0 12px 40px rgba(20,20,40,0.2)',
-                  transformOrigin: 'center',
-                  animation: 'zoom-in 200ms ease-out',
-                }}
-              >
-                {menuItems.map((it, i) => {
-                  const color = it.danger ? '#E5484D' : fg('#1A1A1E');
-                  return (
-                    <Pressable
-                      key={it.label}
-                      onPress={it.onPress}
-                      accessibilityRole="menuitem"
-                      className={`h-14 shrink-0 px-5 flex-row items-center justify-between active:bg-surface ${
-                        it.danger ? 'border-t-[6px] border-surface-2' : i > 0 ? 'border-t border-surface-2' : ''
-                      }`}
-                    >
-                      <Text className="text-[16px] font-medium" style={{ color }}>
-                        {it.label}
-                      </Text>
-                      <svg width={22} height={22} viewBox="0 0 24 24" fill="none" aria-hidden>
-                        <path d={it.icon} stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </Portal>
-          )}
-          <Modal open={confirmDelete} onClose={() => setConfirmDelete(false)}>
-            <Text className="text-[16px] font-bold text-ink text-center">이 기록을 삭제할까요?</Text>
-            <Text className="text-[12px] text-sub text-center mt-2">삭제한 기록은 되돌릴 수 없어요.</Text>
-            <ButtonPair className="mt-5">
-              <Button variant="gray" size="pair" onPress={() => setConfirmDelete(false)}>
-                취소
-              </Button>
-              <Button variant="danger" size="pair" onPress={remove} loading={del.isPending}>
-                삭제
-              </Button>
-            </ButtonPair>
-          </Modal>
-        </>
+        <Modal open={confirmDelete} onClose={() => setConfirmDelete(false)}>
+          <Text className="text-[16px] font-bold text-ink text-center">이 기록을 삭제할까요?</Text>
+          <Text className="text-[12px] text-sub text-center mt-2">삭제한 기록은 되돌릴 수 없어요.</Text>
+          <ButtonPair className="mt-5">
+            <Button variant="gray" size="pair" onPress={() => setConfirmDelete(false)}>
+              취소
+            </Button>
+            <Button variant="danger" size="pair" onPress={remove} loading={del.isPending}>
+              삭제
+            </Button>
+          </ButtonPair>
+        </Modal>
       }
       footer={
         <View className="gap-2.5">
@@ -232,16 +157,13 @@ function DiaryDetailScreen() {
           </Text>
         </View>
         <Pressable
-          onPress={() => setMenu(true)}
+          onPress={share}
           accessibilityRole="button"
-          accessibilityLabel="더보기"
-          accessibilityState={{ expanded: menu }}
+          accessibilityLabel="공유하기"
           className="w-10 h-10 shrink-0 rounded-xl bg-surface items-center justify-center"
         >
-          <svg width={20} height={20} viewBox="0 0 24 24" aria-hidden>
-            <circle cx="5" cy="12" r="1.8" fill="#6367FF" />
-            <circle cx="12" cy="12" r="1.8" fill="#6367FF" />
-            <circle cx="19" cy="12" r="1.8" fill="#6367FF" />
+          <svg width={20} height={20} viewBox="0 0 24 24" fill="none" aria-hidden>
+            <path d={SHARE_ICON} stroke="#6367FF" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </Pressable>
       </View>

@@ -232,8 +232,9 @@ function NotificationsScreen() {
         </>
       }
     >
+      {/* 이 단계는 가입 직후에만 온다. 뒤로 갈 곳(약관·가입)이 없으므로 뒤로가기 대신 '나중에'로 넘긴다. 자리는 그대로 둔다. */}
       <View className="px-6 pt-2">
-        <BackButton onPress={leave(() => goBack('/'))} />
+        <View className="h-11" />
       </View>
       <View className="px-6 mt-6">
         <Text className="text-[24px] font-bold text-ink text-center leading-[35px] tracking-tight">{'오늘의 질문을 놓치지 않도록\n알림을 허용해 주세요'}</Text>

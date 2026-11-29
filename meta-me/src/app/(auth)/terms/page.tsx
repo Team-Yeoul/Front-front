@@ -155,11 +155,11 @@ export default function TermsScreen() {
       });
     } catch (err) {
       if (stale()) return;
-      const dev = process.env.NODE_ENV !== 'production';
-      const detail =
-        err instanceof ApiError ? `${err.status} ${err.code}${dev ? `: ${err.message}${err.resolution ? ` / ${err.resolution}` : ''}` : ''}` : 'network';
       console.warn('[terms] 약관 동의 저장 실패', err instanceof ApiError ? { status: err.status, code: err.code, message: err.message } : err);
-      setError(`동의를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.\n(${detail})`);
+      // 상태·코드는 개발 빌드에서만 화면에 덧붙인다(배포 빌드에서는 위 로그로만 남긴다).
+      const dev = process.env.NODE_ENV !== 'production';
+      const detail = err instanceof ApiError ? `${err.status} ${err.code}: ${err.message}${err.resolution ? ` / ${err.resolution}` : ''}` : 'network';
+      setError(`동의를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.${dev ? `\n(${detail})` : ''}`);
       setSaving(false);
       return;
     }

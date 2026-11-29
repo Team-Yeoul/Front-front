@@ -112,14 +112,14 @@ export function GoogleLoginButton({
       } catch (err) {
         setBusy(false);
         if (!isLatestAuthAttempt(attempt)) return;
-        if (process.env.NODE_ENV !== 'production') {
-          console.warn('[GoogleLogin] 실패', err instanceof ApiError ? { status: err.status, code: err.code, message: err.message } : err);
-        }
+        // 원인(서버 응답 코드)은 로그로 남기고, 짧은 오류 코드는 개발 빌드에서만 문구 끝에 붙인다.
+        console.warn('[GoogleLogin] 실패', err instanceof ApiError ? { status: err.status, code: err.code, message: err.message } : err);
         const reason = err instanceof ApiError ? `${err.status} ${err.code}` : 'network';
+        const suffix = process.env.NODE_ENV !== 'production' ? `\n(${reason})` : '';
         setError(
           err instanceof ApiError && err.status === 401
-            ? `Google 계정을 확인하지 못했어요. 다시 시도해 주세요.\n(${reason})`
-            : `로그인하지 못했어요. 잠시 후 다시 시도해 주세요.\n(${reason})`,
+            ? `Google 계정을 확인하지 못했어요. 다시 시도해 주세요.${suffix}`
+            : `로그인하지 못했어요. 잠시 후 다시 시도해 주세요.${suffix}`,
         );
       }
     };

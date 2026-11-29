@@ -391,30 +391,6 @@ export function OptionRow({
   );
 }
 
-/** 슬라이드 위치 표시. bar는 지금 장만 길게 늘인다. */
-export function Dots({ count, index, variant = 'dot' }: { count: number; index: number; variant?: 'dot' | 'bar' }) {
-  const { fg } = useTheme();
-  return (
-    <View className="flex-row items-center gap-1.5">
-      {Array.from({ length: count }, (_, i) =>
-        variant === 'bar' ? (
-          <View
-            key={i}
-            className={`h-1.5 rounded-full ${i === index ? 'w-6 bg-ink' : 'w-1.5'}`}
-            style={i === index ? undefined : { backgroundColor: fg('#D0D0D6') }}
-          />
-        ) : (
-          <View
-            key={i}
-            className={`rounded-full ${i === index ? 'bg-primary w-2 h-2' : `w-1.5 h-1.5 ${i < index ? 'bg-primary-line' : ''}`}`}
-            style={i === index || i < index ? undefined : { backgroundColor: fg('#D8D8DE') }}
-          />
-        ),
-      )}
-    </View>
-  );
-}
-
 export function ProgressBar({
   value,
   className = '',

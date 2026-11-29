@@ -1,37 +1,24 @@
 'use client';
 
-import { useAuthStore } from '@/store';
-import { useListDailyRecords } from '@/entities/diary';
-import { toDateKey } from '@/lib/date';
 import { useAccountToday } from '@/hooks/useSaveTodayRecord';
 import { Screen } from '@/components/ui/Screen';
 import { BackButton, Button, goBack } from '@/components/ui/primitives';
 import { View } from '@/components/ui/rn';
 import { Text } from '@/components/ui/Text';
+import { withSensitiveGate } from '@/components/SensitiveGate';
 
 const STEPS = [
-  { title: '하루 한 번 출석하기', body: '오늘의 질문에 답하거나 AI와 대화하면 출석으로 인정돼요.' },
-  { title: '데일리 다이어리 쓰기', body: '출석한 날 다이어리까지 쓰면 달력에 이어진 막대로 표시돼요.' },
+  { title: '하루 한 번 다이어리 쓰기', body: '오늘의 질문에 답해 다이어리를 남기면 그날을 기록한 날로 세요.' },
+  { title: '이어서 기록하기', body: '연달아 다이어리를 쓴 날은 달력에 이어진 막대로 표시돼요.' },
   { title: '하루는 하루만', body: '같은 날 여러 번 기록해도 1일로 계산돼요. 자정에 초기화돼요.' },
 ];
 
-/** 달성 보상: 그달 기록일이 day일을 넘으면 받는다. 마지막 칸은 그달 일수. */
-const rewards = (goal: number) => [
-  { day: 10, label: '새 코그니 1마리' },
-  { day: 20, label: '주간 리포트 심화 분석' },
-  { day: goal, label: '한 달 회고 리포트' },
-];
-
 /** 챌린지 내용 (10c2) */
-export default function ChallengeInfoScreen() {
-  const accessToken = useAuthStore((s) => s.accessToken);
+function ChallengeInfoScreen() {
   // 기록 날짜(recorded_date)와 같은 계정 시간대 기준 오늘
   const { today: now } = useAccountToday();
-  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
   const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
   const goal = monthEnd.getDate();
-  const { data } = useListDailyRecords({ start_date: toDateKey(monthStart), end_date: toDateKey(monthEnd), size: 100 }, !!accessToken);
-  const achieved = new Set((data?.records ?? []).map((r) => r.recorded_date)).size;
   const period = `${now.getFullYear()}.${now.getMonth() + 1}.1 - ${now.getMonth() + 1}.${goal}`;
 
   return (
@@ -64,21 +51,10 @@ export default function ChallengeInfoScreen() {
             </View>
           ))}
         </View>
-
-        <Text className="mt-7 text-[12px] font-bold text-sub">달성 보상</Text>
-        <View className="mt-2.5 gap-2.5">
-          {rewards(goal).map((r) => {
-            const got = achieved >= r.day;
-            return (
-              <View key={r.day} className={`h-[46px] shrink-0 rounded-xl px-4 flex-row items-center gap-3.5 ${got ? 'bg-primary-soft' : 'bg-surface'}`}>
-                <Text className={`w-[52px] shrink-0 text-[14px] font-bold ${got ? 'text-primary-pressed' : 'text-sub'}`}>{r.day}일</Text>
-                <Text className={`flex-1 text-[16px] ${got ? 'text-ink' : 'text-text-3'}`}>{r.label}</Text>
-                <Text className={`text-[12px] font-semibold ${got ? 'text-primary' : 'text-mute'}`}>{got ? '받음' : `${r.day - achieved}일 남음`}</Text>
-              </View>
-            );
-          })}
-        </View>
       </View>
     </Screen>
   );
 }
+
+// 챌린지 화면에서 들어오는 화면이라 챌린지 화면처럼 민감정보 동의가 없으면 동의 화면으로 바꾼다.
+export default withSensitiveGate(ChallengeInfoScreen);

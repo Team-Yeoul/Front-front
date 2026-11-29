@@ -133,7 +133,8 @@ export function TodayQuestionSheet({
   onClose,
 }: {
   name?: string;
-  streak: number;
+  /** 연속 기록일. 불러오지 못했으면 null이고 '연속 N일째'를 보이지 않는다. */
+  streak: number | null;
   /** 코그니 그림 주소 (없으면 메타미 캐릭터) */
   character?: string;
   href: Href;
@@ -177,7 +178,13 @@ export function TodayQuestionSheet({
           <View className="mt-5 rounded-[20px] bg-surface px-5 py-5">
             <Text className="text-[20px] font-semibold leading-[28px] tracking-tight text-ink">“{question}”</Text>
             <Text className="mt-2 text-[12px] text-sub">
-              3분이면 충분해요 · 답하면 <Span className="font-semibold text-primary">연속 {streak + 1}일째</Span>
+              3분이면 충분해요
+              {streak !== null && (
+                <>
+                  {' '}
+                  · 답하면 <Span className="font-semibold text-primary">연속 {streak + 1}일째</Span>
+                </>
+              )}
             </Text>
           </View>
           <Pressable

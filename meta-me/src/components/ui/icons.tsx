@@ -28,15 +28,6 @@ export const ChevronRight = ({ size = 16, color: colorProp }: IconProps) => {
   );
 };
 
-export const ChevronUp = ({ size = 10, color: colorProp }: IconProps) => {
-  const color = useIconColor(colorProp, '#48484F');
-  return (
-    <svg className="shrink-0" width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <path d="M6 15l6-6 6 6" stroke={color} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-};
-
 export const ArrowRight = ({ size = 16, color: colorProp }: IconProps) => {
   const color = useIconColor(colorProp, '#8E8E95');
   return (
@@ -77,12 +68,6 @@ export const CloseIcon = ({ size = 22, color: colorProp }: IconProps) => {
     </svg>
   );
 };
-
-export const ArrowUpIcon = ({ size = 18, color = '#FFFFFF' }: IconProps) => (
-  <svg className="shrink-0" width={size} height={size} viewBox="0 0 24 24" fill="none">
-    <path d="M12 19V5M6 11l6-6 6 6" stroke={color} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
 
 export const DownloadIcon = ({ size = 18, color: colorProp }: IconProps) => {
   const color = useIconColor(colorProp, '#1A1A1E');
@@ -195,40 +180,6 @@ export const ErrorIcon = () => (
   </svg>
 );
 
-/* ── 하단 탭 아이콘 ─────────────────────────────── */
-
-export const HomeIcon = ({ color }: { color: string }) => (
-  <svg className="shrink-0" width={24} height={24} viewBox="0 0 24 24" fill="none">
-    <path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1v-8.5Z" stroke={color} strokeWidth={1.8} strokeLinejoin="round" />
-  </svg>
-);
-
-export const DiaryIcon = ({ color }: { color: string }) => (
-  <svg className="shrink-0" width={24} height={24} viewBox="0 0 24 24" fill="none">
-    <rect x="5" y="3.5" width="14" height="17" rx="2" stroke={color} strokeWidth={1.8} />
-    <path d="M9 3.5v17M12 8h4" stroke={color} strokeWidth={1.8} strokeLinecap="round" />
-  </svg>
-);
-
-export const ChatIcon = ({ color }: { color: string }) => (
-  <svg className="shrink-0" width={24} height={24} viewBox="0 0 24 24" fill="none">
-    <path d="M4.5 5.5h15v10h-8l-4 3.5v-3.5h-3v-10Z" stroke={color} strokeWidth={1.8} strokeLinejoin="round" />
-  </svg>
-);
-
-export const ReportIcon = ({ color }: { color: string }) => (
-  <svg className="shrink-0" width={24} height={24} viewBox="0 0 24 24" fill="none">
-    <path d="M6 19v-6M12 19V6M18 19v-9" stroke={color} strokeWidth={1.8} strokeLinecap="round" />
-  </svg>
-);
-
-export const MyIcon = ({ color }: { color: string }) => (
-  <svg className="shrink-0" width={24} height={24} viewBox="0 0 24 24" fill="none">
-    <circle cx="12" cy="8.5" r="3.5" stroke={color} strokeWidth={1.8} />
-    <path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5" stroke={color} strokeWidth={1.8} strokeLinecap="round" />
-  </svg>
-);
-
 export const GoogleIcon = ({ size = 26 }: { size?: number }) => (
   <svg className="shrink-0" width={size} height={size} viewBox="0 0 20 20" fill="none">
     <path d="M18.1 10.2c0-.6-.06-1.18-.16-1.74H10v3.3h4.55a3.9 3.9 0 0 1-1.69 2.56v2.12h2.73C17.1 14.96 18.1 12.76 18.1 10.2z" fill="#4285F4" />
@@ -294,51 +245,6 @@ export const HomeGearIcon = ({ size = 26, color: colorProp }: IconProps) => {
   return (
     <svg className="shrink-0" width={size} height={size} viewBox="0 0 24 24">
       <path fill={color} d="M12.474 8.03a3.9 3.9 0 0 1 2.02.845c3.12 2.54 1.029 7.522-2.968 7.096a3.9 3.9 0 0 1-2.02-.845c-3.12-2.54-1.029-7.522 2.968-7.096m-.747 1.991c-.43.058-.833.26-1.14.567c-1.345 1.345-.195 3.646 1.686 3.392c.43-.058.833-.26 1.14-.567c1.345-1.345.195-3.646-1.686-3.392m3.375-7.488c.414.054.809.251 1.178.429c.526.254.938.493 1.42.823c.36.246.813.538 1.046.937c.245.421.18.833.177 1.296a3.4 3.4 0 0 0 .44 1.732c.241.418.576.773.97 1.051c.605.427 1.234.519 1.474 1.309c.258.851.281 3.12-.057 3.938c-.083.2-.217.387-.379.532c-.213.189-.484.286-.728.425a3.4 3.4 0 0 0-1.28 1.247a3.4 3.4 0 0 0-.44 1.732c.002.28.053.563-.005.842a1.5 1.5 0 0 1-.269.592c-.542.707-2.515 1.821-3.384 2.023c-.803.187-1.198-.313-1.87-.623A3.3 3.3 0 0 0 12 20.503c-.482 0-.958.113-1.395.315c-.792.366-1.134.895-2.082.561c-.789-.279-1.535-.69-2.223-1.161c-.484-.331-.987-.668-1.176-1.244c-.108-.331-.049-.648-.047-.99a3.4 3.4 0 0 0-.44-1.732a3.3 3.3 0 0 0-.97-1.05c-.605-.427-1.234-.52-1.474-1.309c-.263-.868-.263-2.916 0-3.784c.067-.219.176-.404.329-.574c.232-.261.537-.368.834-.537c.42-.239.795-.556 1.083-.945a3.3 3.3 0 0 0 .623-1.667c.058-.637-.132-1.252.289-1.802c.252-.328.614-.57.949-.799c.482-.33.894-.569 1.42-.823c.396-.191.88-.442 1.347-.444c.487-.002.812.261 1.212.495A3.4 3.4 0 0 0 12 3.5c.482 0 .958-.114 1.395-.316c.581-.268 1.019-.741 1.707-.651M7.064 5.715c.119 2.215-.998 4.151-2.977 5.155a8.7 8.7 0 0 0 0 2.263c1.979 1.003 3.096 2.939 2.977 5.154c.61.468 1.248.838 1.958 1.133c1.86-1.212 4.096-1.212 5.956 0a8.6 8.6 0 0 0 1.958-1.133c-.119-2.215.998-4.15 2.977-5.154a8.7 8.7 0 0 0 0-2.263c-1.979-1.004-3.096-2.94-2.977-5.155a8.6 8.6 0 0 0-1.959-1.133c-1.859 1.212-4.095 1.212-5.954 0a8.6 8.6 0 0 0-1.959 1.133" />
-    </svg>
-  );
-};
-
-export const TabHomeIcon = ({ size = 22, color: colorProp }: IconProps) => {
-  const color = useIconColor(colorProp, '#1A1A1E');
-  return (
-    <svg className="shrink-0" width={size} height={size} viewBox="0 0 24 24">
-      <path fill={color} d="M13.2 2.65a2 2 0 0 0-2.4 0l-7 5.25A2 2 0 0 0 3 9.5V19a2 2 0 0 0 2 2h3.9a1.1 1.1 0 0 0 1.1-1.1V15a2 2 0 1 1 4 0v4.9a1.1 1.1 0 0 0 1.1 1.1H19a2 2 0 0 0 2-2V9.5a2 2 0 0 0-.8-1.6z" />
-    </svg>
-  );
-};
-
-export const TabDiaryIcon = ({ size = 22, color: colorProp }: IconProps) => {
-  const color = useIconColor(colorProp, '#1A1A1E');
-  return (
-    <svg className="shrink-0" width={size} height={size} viewBox="0 0 24 24">
-      <path fillRule="evenodd" fill={color} d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h11a3 3 0 0 0 3-3V5a3 3 0 0 0-3-3zm4 2H6v16h11a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-1v8.976c0 .9-1.088 1.35-1.724.714L13 12.414l-1.276 1.276c-.636.636-1.724.186-1.724-.714zm4 0h-2v6.586l.286-.286a1.01 1.01 0 0 1 1.428 0l.286.286z" />
-    </svg>
-  );
-};
-
-export const TabChatIcon = ({ size = 22, color: colorProp }: IconProps) => {
-  const color = useIconColor(colorProp, '#1A1A1E');
-  return (
-    <svg className="shrink-0" width={size} height={size} viewBox="0 0 24 24">
-      <path fill={color} d="M2 8a5 5 0 0 1 5-5h6a1 1 0 1 1 0 2H7a3 3 0 0 0-3 3v11h13a3 3 0 0 0 3-3v-4a1 1 0 1 1 2 0v4a5 5 0 0 1-5 5H3a1 1 0 0 1-1-1zm6 5v-2a1 1 0 1 1 2 0v2a1 1 0 1 1-2 0m6 0v-2a1 1 0 1 1 2 0v2a1 1 0 1 1-2 0m6-12a1 1 0 0 1 .946.677l.13.378c.3.879.99 1.57 1.87 1.87l.377.129a1 1 0 0 1 0 1.892l-.378.13c-.879.3-1.57.99-1.87 1.87l-.129.377a1 1 0 0 1-1.892 0l-.13-.378a3 3 0 0 0-1.87-1.87l-.377-.129a1 1 0 0 1 0-1.892l.378-.13c.879-.3 1.57-.99 1.87-1.87l.129-.377.062-.146A1 1 0 0 1 20 1m0 3.196a5 5 0 0 1-.804.804q.449.355.804.803.356-.447.803-.803A5 5 0 0 1 20 4.196" />
-    </svg>
-  );
-};
-
-export const TabReportIcon = ({ size = 22, color: colorProp }: IconProps) => {
-  const color = useIconColor(colorProp, '#1A1A1E');
-  return (
-    <svg className="shrink-0" width={size} height={size} viewBox="0 0 24 24">
-      <path fill={color} d="M14 3a2 2 0 0 1 2 2v3h4a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2h4V5a2 2 0 0 1 2-2zm0 2h-4v14h4zm6 5h-4v9h4zM8 13H4v6h4z" />
-    </svg>
-  );
-};
-
-export const TabMyIcon = ({ size = 22, color: colorProp }: IconProps) => {
-  const color = useIconColor(colorProp, '#1A1A1E');
-  return (
-    <svg className="shrink-0" width={size} height={size} viewBox="0 0 24 24">
-      <path fillRule="evenodd" fill={color} d="M12 13c2.396 0 4.575.694 6.178 1.672.8.488 1.484 1.064 1.978 1.69.486.615.844 1.351.844 2.138 0 .845-.411 1.511-1.003 1.986-.56.45-1.299.748-2.084.956-1.578.417-3.684.558-5.913.558s-4.335-.14-5.913-.558c-.785-.208-1.524-.506-2.084-.956C3.41 20.01 3 19.345 3 18.5c0-.787.358-1.523.844-2.139.494-.625 1.177-1.2 1.978-1.69C7.425 13.695 9.605 13 12 13m0 2c-2.023 0-3.843.59-5.136 1.379-.647.394-1.135.822-1.45 1.222-.324.41-.414.72-.414.899 0 .122.037.251.255.426.249.2.682.407 1.344.582C7.917 19.858 9.811 20 12 20c2.19 0 4.083-.143 5.4-.492.663-.175 1.096-.382 1.345-.582.218-.175.255-.304.255-.426 0-.18-.09-.489-.413-.899-.316-.4-.804-.828-1.451-1.222C15.843 15.589 14.023 15 12 15m0-13a5 5 0 1 1 0 10 5 5 0 0 1 0-10m0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6" />
     </svg>
   );
 };

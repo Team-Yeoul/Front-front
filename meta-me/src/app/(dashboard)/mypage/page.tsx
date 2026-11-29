@@ -52,7 +52,7 @@ export default function MyPage() {
   const { data: aiNick } = useListMyNicknames({ type: 'AI', size: 1 }, !!accessToken && agreed);
   const me = useMe();
   const collection = useCollection();
-  // 기록 일차 계산 기준 시각. 렌더마다 바뀌지 않게 화면이 뜰 때 한 번 잡는다.
+  // 가입 일수 계산 기준 시각. 렌더마다 바뀌지 않게 화면이 뜰 때 한 번 잡는다.
   const [now] = useState(() => Date.now());
   const { fg } = useTheme();
 
@@ -79,7 +79,6 @@ export default function MyPage() {
   const handle = email ? email.split('@')[0] : '';
   const name = me.nickname || profile.user?.username || handle || '나';
   const days = profile.user?.created_at ? Math.max(1, Math.ceil((now - new Date(profile.user.created_at).getTime()) / 86400000)) : 1;
-  const level = Math.max(1, Math.floor(days / 20) + 1);
   const recordDays = records?.page_info?.total_elements ?? 0;
   const accuracy = profile.latest_accuracy?.accuracy_percent ?? 0;
   const sentence = agreed ? profile.profile?.ai_first_sentence || me.mySentence : undefined;
@@ -107,13 +106,12 @@ export default function MyPage() {
           </Pressable>
           <Text className="text-[24px] font-bold text-ink mt-4">{name}</Text>
           <Text className="text-[14px] text-sub mt-1">
-            {handle && `@${handle} · `}기록 {days}일차
+            {handle && `@${handle} · `}가입 {days}일째
           </Text>
         </View>
 
         <View className="mt-6 rounded-[20px] bg-page flex-row py-4" style={CARD_SHADOW}>
           {[
-            { label: '레벨', value: `Lv.${String(level).padStart(2, '0')}` },
             { label: '모은 도감', value: `${collection.length}장` },
             { label: '기록한 날', value: agreed ? `${recordDays}일` : '-' },
           ].map((s, i) => (

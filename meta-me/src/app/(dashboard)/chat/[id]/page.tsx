@@ -50,18 +50,22 @@ function ChatDetailScreen() {
   }
 
   const d = new Date(chat.startedAt);
+  // 객관화 미러에서 물어본 대화는 리포트와 상관없어 '리포트로 가기'를 띄우지 않는다.
+  const showFooter = chat.kind === 'free' || chat.context !== '객관화 미러';
   return (
     <Screen
       bg="#F1EFF8"
       background={<ChatBackdrop />}
       footerClassName="px-5 pt-2"
       footer={
-        <Button
-          // 탭 화면으로 갈 때는 쌓인 화면을 걷어내고 기존 탭으로 돌아간다.
-          onPress={() => (chat.kind === 'free' ? router.dismissTo({ pathname: '/chat', params: { resume: chat.id } }) : router.dismissTo('/report'))}
-        >
-          {chat.kind === 'free' ? '이어서 대화하기' : '리포트로 가기'}
-        </Button>
+        showFooter ? (
+          <Button
+            // 탭 화면으로 갈 때는 쌓인 화면을 걷어내고 기존 탭으로 돌아간다.
+            onPress={() => (chat.kind === 'free' ? router.dismissTo({ pathname: '/chat', params: { resume: chat.id } }) : router.dismissTo('/report'))}
+          >
+            {chat.kind === 'free' ? '이어서 대화하기' : '리포트로 가기'}
+          </Button>
+        ) : undefined
       }
     >
       <View className="h-[52px] shrink-0 flex-row items-center px-5">

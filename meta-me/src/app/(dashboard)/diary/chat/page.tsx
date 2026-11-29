@@ -36,6 +36,12 @@ const FALLBACK_QUESTION = '오늘 하루는 어떤 장면으로 남았나요?';
 // 메인 질문이 장면을 묻지 않을 때도 있어서 '그 장면' 같은 지시어 없이 묻는다.
 const FALLBACK_TAIL_1 = '방금 이야기를 조금 더 자세히 들려줄 수 있나요? 그렇게 느낀 이유까지 알려주세요.';
 const FALLBACK_TAIL_2 = '이 조합, 어떤 상황이었나요?';
+
+/** 두 번째 꼬리 질문을 받지 못했을 때 고른 감정 수에 맞춰 대신 묻는 말. */
+function tail2Fallback(emotions: string[]) {
+  // 감정 칩은 모두 받침으로 끝나서 '과/이'로 고정해도 된다.
+  return emotions.length >= 2 ? `${emotions[0]}과 ${emotions[1]}이 같이 왔네요. ${FALLBACK_TAIL_2}` : `'${emotions[0]}' 감정이 든 순간, 어떤 상황이었나요?`;
+}
 // 명세상 최대 길이: user_answer 2000자, scene_description 1000자
 const MAX_ANSWER = 2000;
 const MAX_SCENE = 1000;
@@ -168,10 +174,7 @@ function DiaryChatScreen() {
   };
 
   const goTail2 = async () => {
-    // 감정 칩은 모두 받침으로 끝나서 '과/이'로 고정해도 된다.
-    const fallback =
-      emotions.length >= 2 ? `${emotions[0]}과 ${emotions[1]}이 같이 왔네요. ${FALLBACK_TAIL_2}` : `'${emotions[0]}' 감정이 든 순간, 어떤 상황이었나요?`;
-    const text = await askTail(tail2IdRef, fallback);
+    const text = await askTail(tail2IdRef, tail2Fallback(emotions));
     appendAi(text);
     setTurn('tail2');
   };
@@ -179,7 +182,7 @@ function DiaryChatScreen() {
   // '다르게 물어봐줘': 꼬리 질문을 새로 받아 다시 묻는다.
   const reask = async () => {
     if (turn === 'tail1') appendAi(await askTail(tail1IdRef, FALLBACK_TAIL_1), questionBadge);
-    else if (turn === 'tail2') appendAi(await askTail(tail2IdRef, FALLBACK_TAIL_2));
+    else if (turn === 'tail2') appendAi(await askTail(tail2IdRef, tail2Fallback(emotions)));
   };
 
   const finish = async () => {

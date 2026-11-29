@@ -132,7 +132,6 @@ export default function SettingsScreen() {
       <Group title="계정">
         <Row icon="user" label="프로필 편집" sub={nickname || account?.user?.username || '이름을 정해 주세요'} onPress={() => router.push('/settings/profile')} />
         <Row icon="mail" label="이메일" sub={account?.user?.email ?? ''} onPress={() => router.push('/settings/email')} />
-        <Row icon="link" label="연결된 계정" sub="이메일 로그인" />
       </Group>
       <Group title="알림">
         <Row

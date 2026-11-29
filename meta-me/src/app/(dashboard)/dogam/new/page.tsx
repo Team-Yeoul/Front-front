@@ -41,6 +41,7 @@ function NewCogniScreen() {
     <CogniReveal
       title="코그니 발견"
       no={index + 1}
+      isNew
       eyebrow={`${nickname ? `${nickname}님` : '나'} 안에서 발견된 코그니`}
       image={cogni.image}
       category={cogni.category}

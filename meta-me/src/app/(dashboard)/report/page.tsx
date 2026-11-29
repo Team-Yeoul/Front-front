@@ -11,6 +11,8 @@ import { Skeleton, StatusView } from '@/components/ui/states';
 import { Text } from '@/components/ui/Text';
 import { MIN_RECORDS_FOR_REPORT, pickContent, reportNarrative, useWeeklyReport } from '@/hooks/useWeeklyReport';
 import { withSensitiveGate } from '@/components/SensitiveGate';
+import { useAuthStore } from '@/store';
+import { useListPeerFeedback } from '@/entities/peer-feedback';
 
 type Report = ReturnType<typeof useWeeklyReport>;
 
@@ -129,19 +131,41 @@ function Keywords({ r }: { r: Report }) {
   );
 }
 
-/** 남 vs 나 (8d). 친구 응답이 모이기 전 상태를 보여준다. */
+const COMPARE_OPEN_AT = 3;
+
+/** 남 vs 나 (8d). 친구 답이 3명 이상 모이면 비교 결과로, 그 전에는 모인 수와 초대 버튼을 보여 준다. */
 function Compare() {
+  const token = useAuthStore((s) => s.accessToken);
+  const { data, isLoading } = useListPeerFeedback({ size: 1 }, !!token);
+  const count = data?.total_elements ?? data?.feedbacks?.length ?? 0;
+  const open = count >= COMPARE_OPEN_AT;
   return (
     <ReportSection title="두 시선 비교">
       <View className="mt-4 rounded-[20px] bg-surface px-5 py-6 items-center">
-        <Text className="text-[16px] font-bold text-ink text-center">아직 친구의 답이 없어요</Text>
-        <Text className="text-[14px] text-text-4 leading-[22px] mt-2 text-center">{'친구 3명 이상이 답하면\n내가 보는 나와 나란히 비교해 드려요'}</Text>
+        {isLoading ? (
+          <Skeleton className="w-[160px] h-5" />
+        ) : (
+          <Text className="text-[16px] font-bold text-ink text-center">
+            {open ? `친구 ${count}명의 답이 모였어요` : count > 0 ? `친구 ${count}명이 답했어요` : '아직 친구의 답이 없어요'}
+          </Text>
+        )}
+        <Text className="text-[14px] text-text-4 leading-[22px] mt-2 text-center">
+          {open ? '내가 보는 나와 친구가 보는 나를\n나란히 비교해 볼 수 있어요' : '친구 3명 이상이 답하면\n내가 보는 나와 나란히 비교해 드려요'}
+        </Text>
         <View className="flex-row items-center gap-3 w-full mt-5">
-          <View className="flex-1 h-2 rounded-full bg-track" />
-          <Text className="text-[14px] font-semibold text-primary tabular-nums">0 / 3</Text>
+          <View className="flex-1 h-2 rounded-full bg-track overflow-hidden">
+            <View className="h-full rounded-full bg-primary" style={{ width: `${Math.min(100, (count / COMPARE_OPEN_AT) * 100)}%` }} />
+          </View>
+          <Text className="text-[14px] font-semibold text-primary tabular-nums">
+            {Math.min(count, COMPARE_OPEN_AT)} / {COMPARE_OPEN_AT}
+          </Text>
         </View>
         <View className="w-full mt-6">
-          <Button onPress={() => router.push('/mirror/invite')}>친구에게 물어보기</Button>
+          {open ? (
+            <Button onPress={() => router.push('/mirror/results')}>비교 리포트 보기</Button>
+          ) : (
+            <Button onPress={() => router.push('/mirror/invite')}>친구에게 물어보기</Button>
+          )}
         </View>
       </View>
     </ReportSection>
@@ -173,11 +197,6 @@ function Growth({ r }: { r: Report }) {
             <View className="h-full rounded-full bg-primary" style={{ width: `${r.accuracy}%` }} />
           </View>
         )}
-        <View className="mt-5 rounded-2xl bg-surface px-5 py-4">
-          <Text className="text-[16px] leading-[26px] text-text-2">
-            기록이 쌓일수록 주차별 정확도 추이가 여기에 그려져요. 정확도가 80%가 되면 나에게 어울리는 칭호, 별명이 열려요.
-          </Text>
-        </View>
       </ReportSection>
       {r.report ? <ContentList title="이번 주 핵심 발견" label="발견" items={pickContent(c, ['findings', 'key_findings', 'insights', 'growth'])} /> : <Locked r={r} />}
     </>
@@ -199,6 +218,8 @@ function ReportTabScreen() {
       onTabChange={(t) => router.replace({ pathname: '/report', params: { tab: t === 'summary' ? undefined : t } })}
       range={weekRangeLabel(r.week.start, r.week.end)}
       footer={tab === 'growth' ? <Button onPress={() => router.push('/report/sentence')}>나의 문장 보기</Button> : undefined}
+      // 리포트가 있을 때만 '분석 결과 물어보기'를 띄운다. 남 vs 나는 리포트 내용과 무관해 뺀다.
+      showAsk={!!r.report && tab !== 'compare'}
     >
       {tab === 'summary' && <Summary r={r} />}
       {tab === 'strengths' && <Strengths r={r} />}

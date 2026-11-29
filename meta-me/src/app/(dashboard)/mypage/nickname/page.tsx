@@ -15,6 +15,7 @@ import { CATEGORY_LABEL, PLACEHOLDER_FIRST_COGNI_ID, fromFirstCogni, hasCogniIma
 import { TITLES, parseFeedback, tally } from '@/lib/peerFeedback';
 import { useMe } from '@/hooks/useMe';
 import { useTheme } from '@/lib/theme';
+import { withSensitiveGate } from '@/components/SensitiveGate';
 
 const UNLOCK = 80;
 
@@ -54,7 +55,7 @@ function MirrorRow({ m }: { m: Mirror }) {
  * 나의 별명 (13l): AI가 붙여준 별명을 크게, 아래에 '3개의 거울'(내가 고른 · AI가 본 · 친구가 본 칭호)을 둔다.
  * 별명은 도감 칭호를 고르는 방식이라 monster_id로 마스터 도감에서 칭호를 찾는다.
  */
-export default function NicknameScreen() {
+function NicknameScreen() {
   const { bg } = useTheme();
   const token = useAuthStore((s) => s.accessToken);
   const { data: profile } = useGetMyProfile(!!token);
@@ -200,3 +201,6 @@ export default function NicknameScreen() {
     </Screen>
   );
 }
+
+// AI 별명·정확도·친구 평가를 보여 주므로 민감정보 동의가 없으면 동의 화면으로 바꾼다(마이페이지와 같은 기준).
+export default withSensitiveGate(NicknameScreen);

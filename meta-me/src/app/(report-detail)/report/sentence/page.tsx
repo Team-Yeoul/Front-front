@@ -11,14 +11,15 @@ import { useMe } from '@/hooks/useMe';
 import { useTheme } from '@/lib/theme';
 import { withSensitiveGate } from '@/components/SensitiveGate';
 
-/** 나의 문장 — 현재 문장과 정확도, 문장이 바뀌어 온 기록 */
+/** 나의 문장 — 현재 문장과 정확도 */
 function MySentenceScreen() {
   const { isDark } = useTheme();
   const accessToken = useAuthStore((s) => s.accessToken);
   const { data: profile } = useGetMyProfile(!!accessToken);
   const { mySentence } = useMe();
   const current = profile?.profile.ai_first_sentence || mySentence;
-  const accuracy = profile?.latest_accuracy?.accuracy_percent ?? 0;
+  // 아직 잰 적이 없으면 0%로 보이지 않게 null로 둔다.
+  const accuracy = profile?.latest_accuracy?.accuracy_percent ?? null;
 
   return (
     <Screen
@@ -45,22 +46,18 @@ function MySentenceScreen() {
         <View className="rounded-[20px] bg-primary-soft px-[22px] py-6">
           <View className="flex-row justify-between">
             <Text className="text-[12px] font-semibold text-primary-pressed">현재 문장</Text>
-            <Text className="text-[12px] font-semibold text-primary-pressed tabular-nums">정확도 {accuracy}%</Text>
+            <Text className="text-[12px] font-semibold text-primary-pressed tabular-nums">정확도 {accuracy === null ? '-' : `${accuracy}%`}</Text>
           </View>
           <Text className={`text-[20px] font-bold leading-[30px] tracking-[-0.2px] mt-3 ${current ? 'text-ink' : 'text-sub'}`}>{current || '아직 나의 문장이 없어요'}</Text>
-          <View
-            className={`mt-5 h-1.5 rounded-full overflow-hidden ${isDark ? 'bg-primary-line' : 'bg-[#D9DBFF]'}`}
-            accessibilityRole="progressbar"
-            accessibilityValue={{ min: 0, max: 100, now: accuracy }}
-          >
-            <View className="h-full rounded-full bg-primary" style={{ width: `${accuracy}%` }} />
-          </View>
-        </View>
-        <Text accessibilityRole="header" className="text-[16px] font-bold text-ink mt-7">
-          문장이 바뀌어 온 기록
-        </Text>
-        <View className="mt-3 rounded-[18px] bg-surface px-5 py-4">
-          <Text className="text-[14px] leading-[22px] text-text-4">기록이 쌓여 문장이 바뀌면 여기에 주차별로 남아요.</Text>
+          {accuracy !== null && (
+            <View
+              className={`mt-5 h-1.5 rounded-full overflow-hidden ${isDark ? 'bg-primary-line' : 'bg-[#D9DBFF]'}`}
+              accessibilityRole="progressbar"
+              accessibilityValue={{ min: 0, max: 100, now: accuracy }}
+            >
+              <View className="h-full rounded-full bg-primary" style={{ width: `${accuracy}%` }} />
+            </View>
+          )}
         </View>
       </View>
     </Screen>

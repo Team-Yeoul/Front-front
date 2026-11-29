@@ -57,21 +57,29 @@ function useWeekFlow() {
     if (dayKey === todayKey) status = recordedDates.has(dayKey) ? 'done' : 'today';
     else if (day > today) status = 'pending';
     else status = recordedDates.has(dayKey) ? 'done' : 'missed';
-    return { status, date: day.getDate() };
+    // 기록한 날은 그날 기록으로 바로 들어갈 수 있게 기록 id를 함께 둔다.
+    const recordId = data?.records.find((r) => r.recorded_date === dayKey)?.record_id;
+    return { status, date: day.getDate(), recordId };
   });
   return { days, todayRecord, loaded: !!data };
 }
 
-/** 요일 한 칸: 기록한 날은 보라 체크, 오늘은 연보라 칸 안의 흰 동그라미, 나머지는 회색 날짜. */
-function DayCell({ label, date, status, isToday }: { label: string; date: number; status: DayStatus; isToday: boolean }) {
+/** 요일 한 칸: 기록한 날은 보라 체크(누르면 그날 기록), 오늘은 연보라 칸 안의 흰 동그라미, 나머지는 회색 날짜. */
+function DayCell({ label, date, status, isToday, recordId }: { label: string; date: number; status: DayStatus; isToday: boolean; recordId?: string }) {
   const { fg } = useTheme();
   return (
     <View className={`flex-1 items-center gap-1.5 py-2 rounded-2xl ${isToday ? 'bg-primary-soft' : ''}`}>
       <Text className={`text-[12px] ${isToday ? 'font-bold text-primary-pressed' : 'text-mute'}`}>{label}</Text>
       {status === 'done' ? (
-        <View className="w-10 h-10 shrink-0 rounded-full bg-primary items-center justify-center" accessibilityLabel={`${date}일 기록함`}>
+        <Pressable
+          onPress={recordId ? () => router.push({ pathname: '/diary/[id]', params: { id: recordId } }) : undefined}
+          disabled={!recordId}
+          accessibilityRole="button"
+          accessibilityLabel={`${date}일 기록 보기`}
+          className="w-10 h-10 shrink-0 rounded-full bg-primary items-center justify-center active:opacity-80"
+        >
           <CheckIcon size={16} />
-        </View>
+        </Pressable>
       ) : (
         <View className={`w-10 h-10 shrink-0 rounded-full items-center justify-center ${isToday ? 'bg-page' : 'bg-surface'}`}>
           <Text
@@ -220,7 +228,8 @@ function MainScreen() {
   const summary = profile?.profile?.ai_first_sentence || me.mySentence;
   const records = recent?.records ?? [];
 
-  const intro = useHomeIntro(!completedToday, weekLoaded);
+  // 질문 시트의 '연속 N일째'가 불러오기 전 값(0일)으로 보이지 않게 연속 기록까지 받은 뒤에 띄운다.
+  const intro = useHomeIntro(!completedToday, weekLoaded && streakLoaded);
 
   return (
     // 위가 진한 보라 헤더라 상태바 글자는 늘 흰색이다.
@@ -243,7 +252,7 @@ function MainScreen() {
         {/* 보라 영역은 '내 한 줄 요약' 카드 아래까지 넉넉히 덮는다. */}
         <View className="px-5 pb-7">
           <View className="h-[31px] flex-row items-end justify-end gap-[18px]">
-            {/* 알림 · 혜택 (10n). 안 읽은 알림이 있으면 종에 점을 찍는다(10a4). */}
+            {/* 알림 (10n). 안 읽은 알림이 있으면 종에 점을 찍는다(10a4). */}
             <Link href="/inbox" className="relative block" aria-label={unreadCount > 0 ? `알림, 안 읽은 알림 ${unreadCount}개` : '알림'}>
               <HomeBellIcon size={26} color="#FFFFFF" />
               {unreadCount > 0 && <span className="absolute top-0 right-0 w-2.5 h-2.5 rounded-full bg-danger border-2 border-page" />}
@@ -317,7 +326,7 @@ function MainScreen() {
               </View>
               <View className="mt-2.5 flex-row gap-1 px-1">
                 {WEEKDAYS.map((w, i) => (
-                  <DayCell key={w} label={w} date={days[i].date} status={days[i].status} isToday={i === todayIndex} />
+                  <DayCell key={w} label={w} date={days[i].date} status={days[i].status} isToday={i === todayIndex} recordId={days[i].recordId} />
                 ))}
               </View>
             </View>
@@ -381,7 +390,7 @@ function MainScreen() {
       </ScrollView>
 
       {intro.show === 'tutorial' && <HomeTutorial onClose={intro.done} />}
-      {intro.show === 'question' && <TodayQuestionSheet name={displayName} streak={streak} character={character?.image} href={WRITE_HREF} onClose={intro.done} />}
+      {intro.show === 'question' && <TodayQuestionSheet name={displayName} streak={streakFailed ? null : streak} character={character?.image} href={WRITE_HREF} onClose={intro.done} />}
     </Screen>
   );
 }

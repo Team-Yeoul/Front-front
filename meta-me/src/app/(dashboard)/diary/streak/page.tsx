@@ -135,7 +135,7 @@ function DiaryStreakScreen() {
         </View>
         <View className="mt-3.5 h-px bg-track" />
         <Text className="mt-3.5 text-center text-[16px] leading-[26px] text-text-2">
-          {streak > 0 ? `${streak}일째예요. 오늘 쓴 문장은\n어제보다 조금 더 정확해졌어요.` : '오늘부터 다시 한 칸씩 채워 봐요.'}
+          {streak > 0 ? `${streak}일째 이어서 기록했어요.` : '오늘부터 다시 한 칸씩 채워 봐요.'}
         </Text>
       </View>
     </Screen>

@@ -530,7 +530,6 @@ function DiaryWriteScreen() {
     { label: `감정 ${emotions.length}개${emotionWhy.trim() ? ' + 서술' : ''}`, on: emotions.length > 0 },
     { label: `나다움 ${myself === 'no' ? 'NO' : 'YES'}`, on: myself !== null },
   ].filter((c) => c.on);
-  const hasNarrative = !!(answer.trim() || scene.trim() || emotionWhy.trim() || myselfDesc.trim());
 
   return (
     <Screen
@@ -701,11 +700,6 @@ function DiaryWriteScreen() {
                   </View>
                 ))}
               </View>
-              <Text className="mt-3 text-[12px] leading-[19px] text-sub">
-                {hasNarrative
-                  ? '서술이 있어서 기록 깊이가 충분해요. 태그만 남긴 날은 리포트에 ‘기록 깊이 부족’으로 표시돼요.'
-                  : '태그만 남긴 날은 리포트에 ‘기록 깊이 부족’으로 표시돼요.'}
-              </Text>
             </View>
           </>
         )}

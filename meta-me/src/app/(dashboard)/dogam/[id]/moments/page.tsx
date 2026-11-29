@@ -101,7 +101,6 @@ function CogniMomentsScreen() {
           {[
             { label: '첫 발견', value: yymmdd(cogni.foundAt) },
             { label: '잡은 횟수', value: `${count}번` },
-            { label: '최근', value: yymmdd(cogni.foundAt) },
           ].map((s, i) => (
             <View key={s.label} className={`flex-1 items-center ${i ? 'border-l border-line' : ''}`}>
               <Text className="text-[12px] text-sub">{s.label}</Text>

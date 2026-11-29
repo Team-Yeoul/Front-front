@@ -7,7 +7,6 @@ import { diaryApi, diaryKeys, useGetDailyRecord, useInfiniteDailyRecords } from 
 import type { DailyRecord } from '@/entities/diary';
 import { NAV_HEIGHT, navOffset } from '@/components/layout/BottomNav';
 import { Screen } from '@/components/ui/Screen';
-import { BackButton } from '@/components/ui/primitives';
 import { SearchIcon } from '@/components/ui/icons';
 import { Pressable, TextInput, View, useSafeAreaInsets } from '@/components/ui/rn';
 import { Skeleton, StatusView, useOnline } from '@/components/ui/states';
@@ -18,8 +17,6 @@ import { router } from '@/lib/router';
 import { useTheme } from '@/lib/theme';
 import { withSensitiveGate } from '@/components/SensitiveGate';
 import { MAX_TEXT_LENGTH } from '@/lib/textLimits';
-
-type Filter = 'all' | 'objectified' | 'draft';
 
 const toDetail = (id: string) => router.push({ pathname: '/diary/[id]', params: { id } });
 const tagsOf = (emotionTag?: string) =>
@@ -201,7 +198,6 @@ function DiaryTab() {
   const online = useOnline();
   // 받아 둔 목록이 없을 때만 오프라인·오류 화면으로 바꾼다.
   const failed = !data && (!online || isError);
-  const [filter, setFilter] = useState<Filter>('all');
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState('');
   const moods = useMoods();
@@ -209,22 +205,14 @@ function DiaryTab() {
   const records = useMemo(() => data?.pages.flatMap((p) => p.records) ?? [], [data]);
   const groups = useMemo(() => {
     const map = new Map<string, DailyRecord[]>();
-    // 임시저장 상태는 API에 없어 모든 기록을 객관화 완료로 본다.
-    if (filter !== 'draft') {
-      for (const r of records) {
-        const month = r.recorded_date.replaceAll('-', '.').slice(0, 7);
-        map.set(month, [...(map.get(month) ?? []), r]);
-      }
+    for (const r of records) {
+      const month = r.recorded_date.replaceAll('-', '.').slice(0, 7);
+      map.set(month, [...(map.get(month) ?? []), r]);
     }
     return [...map.entries()];
-  }, [records, filter]);
+  }, [records]);
 
   const total = data?.pages[0]?.page_info?.total_elements ?? records.length;
-  const FILTERS: { key: Filter; label: string }[] = [
-    { key: 'all', label: `전체 ${total}` },
-    { key: 'objectified', label: `객관화 완료 ${total}` },
-    { key: 'draft', label: '임시저장 0' },
-  ];
 
   if (searching) {
     return (
@@ -297,9 +285,6 @@ function DiaryTab() {
       }
     >
       <View className="h-11 mt-2 flex-row items-center justify-center px-5">
-        <View className="absolute left-5">
-          <BackButton onPress={() => router.navigate('/main')} />
-        </View>
         <Text accessibilityRole="header" className="text-[16px] font-semibold text-ink">
           다이어리
         </Text>
@@ -312,24 +297,6 @@ function DiaryTab() {
           <SearchIcon size={20} color={fg('#1A1A1E')} />
         </Pressable>
       </View>
-      {!failed && (
-        <View className="flex-row gap-2 px-4 mt-4">
-          {FILTERS.map((f) => {
-            const on = filter === f.key;
-            return (
-              <Pressable
-                key={f.key}
-                onPress={() => setFilter(f.key)}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: on }}
-                className={`h-[34px] shrink-0 px-3.5 rounded-full justify-center ${on ? 'bg-ink' : 'bg-surface-2'}`}
-              >
-                <Text className={`text-[14px] tabular-nums ${on ? 'text-page font-semibold' : 'text-text-3'}`}>{f.label}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
-      )}
       {/* 아래 '새 기록 쓰기' 버튼에 마지막 카드가 가리지 않게 여유를 둔다. */}
       <View className="px-4 pb-20">
         {groups.map(([month, items]) => (
@@ -343,7 +310,7 @@ function DiaryTab() {
             </View>
           </View>
         ))}
-        {more && filter !== 'draft' && <LoadMore more={more} />}
+        {more && <LoadMore more={more} />}
         {failed && (
           <StatusView
             kind={online ? 'error' : 'offline'}
@@ -366,7 +333,7 @@ function DiaryTab() {
         )}
         {data && groups.length === 0 && (
           <View className="items-center mt-20">
-            <Text className="text-[16px] font-semibold text-ink">{filter === 'draft' ? '임시저장한 기록이 없어요' : '아직 남긴 기록이 없어요'}</Text>
+            <Text className="text-[16px] font-semibold text-ink">아직 남긴 기록이 없어요</Text>
             <Text className="text-[12px] text-sub mt-1.5">‘새 기록 쓰기’를 눌러 첫 기록을 남겨보세요</Text>
           </View>
         )}

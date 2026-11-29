@@ -171,5 +171,3 @@ export async function shareExportHtml(entries: ExportEntry[], nickname?: string)
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-
-export const downloadExportHtml = shareExportHtml;
